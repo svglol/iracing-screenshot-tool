@@ -22,6 +22,7 @@ const loadIniFile = require('read-ini-file');
 
 import configModule from '../utilities/config';
 import { listForeignModules } from '../utilities/foreign-modules';
+import { resolveWindowBounds } from '../utilities/window-bounds';
 import {
 	ensureThumbnailDir,
 	galleryThumbnailPath,
@@ -1001,15 +1002,26 @@ function createWindow(): void {
 	}
 
 	log.info('Creating main window');
+	// The saved position is a hint, not a fact: fit it onto a display that is
+	// attached right now (see utilities/window-bounds.ts).
+	const mainMinSize = { width: 1100, height: 655 };
+	const mainBounds = resolveWindowBounds(
+		{
+			x: config.get('winPosX'),
+			y: config.get('winPosY'),
+			width: config.get('winWidth'),
+			height: config.get('winHeight'),
+		},
+		screen.getAllDisplays().map((display) => display.workArea),
+		screen.getPrimaryDisplay().workArea,
+		mainMinSize
+	);
 	mainWindow = new BrowserWindow({
 		title: app.name,
 		show: false,
-		x: config.get('winPosX'),
-		y: config.get('winPosY'),
-		width: config.get('winWidth'),
-		height: config.get('winHeight'),
-		minWidth: 1100,
-		minHeight: 655,
+		...mainBounds,
+		minWidth: mainMinSize.width,
+		minHeight: mainMinSize.height,
 		backgroundColor: '#252525',
 		frame: false,
 		icon: windowIcon,
@@ -1035,7 +1047,13 @@ function createWindow(): void {
 
 	mainWindow.on('ready-to-show', () => {
 		if (mainWindow) {
-			mainWindow.show();
+			// maximize() also shows the window, so the restored state is the first
+			// thing painted rather than a normal window that then jumps.
+			if (config.get('winMaximized')) {
+				mainWindow.maximize();
+			} else {
+				mainWindow.show();
+			}
 			mainWindow.focus();
 		}
 	});
@@ -1057,7 +1075,12 @@ function createWindow(): void {
 		}
 
 		if (mainWindow) {
-			const bounds = mainWindow.getBounds();
+			// getNormalBounds, not getBounds: a maximized window reports bounds
+			// that overhang the screen by the resize border, and restoring those
+			// as a normal window opens it clipped at the top-left. The maximized
+			// state is saved separately and re-applied on launch.
+			const bounds = mainWindow.getNormalBounds();
+			config.set('winMaximized', mainWindow.isMaximized());
 			config.set('winPosX', bounds.x);
 			config.set('winPosY', bounds.y);
 			config.set('winWidth', bounds.width);

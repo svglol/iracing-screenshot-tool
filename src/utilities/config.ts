@@ -46,6 +46,10 @@ const schema = {
 		type: 'number',
 		default: 655,
 	},
+	winMaximized: {
+		type: 'boolean',
+		default: false,
+	},
 	screenshotFolder: {
 		type: 'string',
 		default: dir,
