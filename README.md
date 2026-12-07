@@ -36,12 +36,12 @@ Created using Electron and Vue.
 # Download Statistics
 <!-- download-stats:start -->
 
-**Total downloads: 11,173** — installer and portable, across 33 releases
+**Total downloads: 11,316** — installer and portable, across 34 releases
 
 <sub>Excludes update checks — downloads of `latest.yml`, made by
 installed copies looking for a new version — and differential-update
 blockmaps, neither of which is a person downloading the app.
-Updated 2026-11-30 · refresh with `npm run stats:downloads`.</sub>
+Updated 2026-12-07 · refresh with `npm run stats:downloads`.</sub>
 
 <!-- download-stats:end -->
 
